@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <title>Akuntansi UMKM Mikro</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6f8;
+            margin: 20px;
+        }
+        h1 {
+            text-align: center;
+        }
+        .container {
+            max-width: 800px;
+            margin: auto;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+        }
+        input, select, button {
+            padding: 8px;
+            margin: 5px 0;
+            width: 100%;
+        }
+        button {
+            background: #2ecc71;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+        button:hover {
+            background: #27ae60;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+        table, th, td {
+            border: 1px solid #ccc;
+        }
+        th, td {
+            padding: 8px;
+            text-align: center;
+        }
+        .summary {
+            margin-top: 20px;
+            background: #ecf0f1;
+            padding: 10px;
+            border-radius: 5px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Akuntansi UMKM Mikro</h1>
+
+    <h3>Input Transaksi</h3>
+    <input type="date" id="tanggal">
+    <input type="text" id="keterangan" placeholder="Keterangan">
+    <select id="jenis">
+        <option value="masuk">Pemasukan</option>
+        <option value="keluar">Pengeluaran</option>
+    </select>
+    <input type="number" id="jumlah" placeholder="Jumlah (Rp)">
+    <button onclick="tambahTransaksi()">Simpan Transaksi</button>
+
+    <h3>Daftar Transaksi</h3>
+    <table>
+        <thead>
+            <tr>
+                <th>Tanggal</th>
+                <th>Keterangan</th>
+                <th>Jenis</th>
+                <th>Jumlah (Rp)</th>
+            </tr>
+        </thead>
+        <tbody id="tabelTransaksi"></tbody>
+    </table>
+
+    <div class="summary">
+        <p>Total Pemasukan: Rp <span id="totalMasuk">0</span></p>
+        <p>Total Pengeluaran: Rp <span id="totalKeluar">0</span></p>
+        <p><strong>Saldo: Rp <span id="saldo">0</span></strong></p>
+    </div>
+</div>
+
+<script>
+    let transaksi = JSON.parse(localStorage.getItem("transaksi")) || [];
+
+    function tambahTransaksi() {
+        const tanggal = document.getElementById("tanggal").value;
+        const keterangan = document.getElementById("keterangan").value;
+        const jenis = document.getElementById("jenis").value;
+        const jumlah = parseInt(document.getElementById("jumlah").value);
+
+        if (!tanggal || !keterangan || !jumlah) {
+            alert("Data belum lengkap!");
+            return;
+        }
+
+        transaksi.push({ tanggal, keterangan, jenis, jumlah });
+        localStorage.setItem("transaksi", JSON.stringify(transaksi));
+
+        tampilkanTransaksi();
+        hitungSaldo();
+    }
+
+    function tampilkanTransaksi() {
+        const tabel = document.getElementById("tabelTransaksi");
+        tabel.innerHTML = "";
+
+        transaksi.forEach(t => {
+            const row = `
+                <tr>
+                    <td>${t.tanggal}</td>
+                    <td>${t.keterangan}</td>
+                    <td>${t.jenis}</td>
+                    <td>${t.jumlah.toLocaleString()}</td>
+                </tr>
+            `;
+            tabel.innerHTML += row;
+        });
+    }
+
+    function hitungSaldo() {
+        let masuk = 0;
+        let keluar = 0;
+
+        transaksi.forEach(t => {
+            if (t.jenis === "masuk") masuk += t.jumlah;
+            else keluar += t.jumlah;
+        });
+
+        document.getElementById("totalMasuk").innerText = masuk.toLocaleString();
+        document.getElementById("totalKeluar").innerText = keluar.toLocaleString();
+        document.getElementById("saldo").innerText = (masuk - keluar).toLocaleString();
+    }
+
+    tampilkanTransaksi();
+    hitungSaldo();
+</script>
+
+</body>
+</html>
